@@ -1,0 +1,2 @@
+f330f9de7daf779c86143add52fe16a0a2dfede6f216ca1dc6c52da900b9353a  PaloyanVPN-0.3.8.apk
+0765a5401128deea60ba14de897b8718e38837c6ff683e371bb97aaa021d2f61  PaloyanVPN-Setup-0.75.0.exe
