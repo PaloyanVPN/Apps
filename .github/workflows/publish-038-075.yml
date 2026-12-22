@@ -1,0 +1,58 @@
+name: Publish Android 0.3.8 and Windows 0.75
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-038-075.yml']
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'PaloyanVPN/Apps'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    permissions:
+      contents: write
+    steps:
+      - name: Download the official builds and check both SHA-256 values
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 240 'https://paloyanvpn.com/downloads/android/PaloyanVPN-0.3.8.apk' -o 'PaloyanVPN-0.3.8.apk'
+          echo 'f330f9de7daf779c86143add52fe16a0a2dfede6f216ca1dc6c52da900b9353a  PaloyanVPN-0.3.8.apk' | sha256sum --check -
+          curl --proto '=https' --fail --silent --show-error --retry 2 --max-time 240 'https://paloyanvpn.com/updates/PaloyanVPN-Setup-0.75.0.exe' -o 'PaloyanVPN-Setup-0.75.0.exe'
+          echo '0765a5401128deea60ba14de897b8718e38837c6ff683e371bb97aaa021d2f61  PaloyanVPN-Setup-0.75.0.exe' | sha256sum --check -
+      - name: android-0.3.8
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          Для Android 10 и новее. Один APK для ARM64, ARMv7, x86 и x86_64.
+
+          Обновлены главный экран, список ключей, настройки и раздел «Приватность». Приложение можно установить поверх официального выпуска 0.3.7. Подпись сохранена.
+
+          [Установка на Android](https://github.com/PaloyanVPN/Apps/blob/main/docs/android.md) · [Проверка файла](https://github.com/PaloyanVPN/Apps/blob/main/docs/verify.md)
+
+          **PaloyanVPN-0.3.8.apk** · 107 364 349 байт
+          SHA-256 `f330f9de7daf779c86143add52fe16a0a2dfede6f216ca1dc6c52da900b9353a`
+          NOTES
+          gh release create 'android-0.3.8' 'PaloyanVPN-0.3.8.apk' --repo PaloyanVPN/Apps --target "$GITHUB_SHA" --title 'PaloyanVPN для Android 0.3.8' --notes-file notes.md
+      - name: windows-0.75
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          Для Windows 10 и 11, x64. Версия установщика 0.75.0.0.
+
+          Обновлены главный экран и настройки. В разделе «Приватность» теперь удобнее редактировать список адресов для раздельного туннелирования.
+
+          У установщика нет подписи Authenticode. Перед запуском сверьте контрольную сумму. Манифест встроенного обновления подписан отдельно.
+
+          [Установка на Windows](https://github.com/PaloyanVPN/Apps/blob/main/docs/windows.md) · [Проверка файла](https://github.com/PaloyanVPN/Apps/blob/main/docs/verify.md)
+
+          **PaloyanVPN-Setup-0.75.0.exe** · 74 506 240 байт
+          SHA-256 `0765a5401128deea60ba14de897b8718e38837c6ff683e371bb97aaa021d2f61`
+          NOTES
+          gh release create 'windows-0.75' 'PaloyanVPN-Setup-0.75.0.exe' --repo PaloyanVPN/Apps --target "$GITHUB_SHA" --title 'PaloyanVPN для Windows 0.75' --notes-file notes.md
